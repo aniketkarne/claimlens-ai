@@ -91,24 +91,35 @@ def is_valid_pdf_file(filename: str) -> bool:
     return get_file_extension(filename) == 'pdf'
 
 
-def generate_unique_filename(base_name: str, extension: str) -> str:
+def generate_unique_filename(
+    base_name: str,
+    extension: str,
+    directory: Optional[str] = None
+) -> str:
     """
     Generate a unique filename by appending a counter if needed.
 
     Args:
         base_name: Base name without extension
         extension: File extension
+        directory: Directory the name must be unique in. Defaults to the
+            current working directory. Pass the directory the file will be
+            written to — checking a bare filename against the process CWD
+            reports "unique" for a name that already exists in the target
+            directory.
 
     Returns:
         Unique filename
     """
+    parent = Path(directory) if directory else Path(".")
+
     counter = 1
     filename = f"{base_name}.{extension}"
-    path = Path(filename)
+    path = parent / filename
 
     while path.exists():
         filename = f"{base_name}_{counter}.{extension}"
-        path = Path(filename)
+        path = parent / filename
         counter += 1
 
     return filename

@@ -76,6 +76,7 @@ class ImagePreprocessor:
         # Save preprocessed image
         output_filename = f"{claim_id}_ocr_preprocessed.png"
         output_path = self.upload_dir / output_filename
+        self.upload_dir.mkdir(parents=True, exist_ok=True)
         pil_img.save(str(output_path), "PNG")
 
         return str(output_path)
@@ -87,7 +88,7 @@ class ImagePreprocessor:
         max_size: int = 1024
     ) -> str:
         """
-        Preprocess an image for Florence-2 vision model.
+        Preprocess an image for the vision model.
 
         For vision models, we want to preserve as much visual information as possible,
         so preprocessing is minimal.
@@ -120,6 +121,7 @@ class ImagePreprocessor:
         # Save preprocessed image
         output_filename = f"{claim_id}_vision_preprocessed.png"
         output_path = self.upload_dir / output_filename
+        self.upload_dir.mkdir(parents=True, exist_ok=True)
         img.save(str(output_path), "PNG")
 
         return str(output_path)
@@ -134,14 +136,15 @@ class ImagePreprocessor:
         Returns:
             Dictionary with image information
         """
-        img = Image.open(image_path)
-        width, height = img.size
-        mode = img.mode
+        with Image.open(image_path) as img:
+            width, height = img.size
+            mode = img.mode
+            image_format = img.format
 
         return {
             "path": image_path,
             "width": width,
             "height": height,
             "mode": mode,
-            "format": img.format
+            "format": image_format
         }

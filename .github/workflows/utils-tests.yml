@@ -1,0 +1,37 @@
+name: utils-tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        # These tests exercise app/utils, app/services/image_preprocessor and
+        # scripts/demo_gif.py. They need Pillow, numpy and OpenCV, but never
+        # instantiate torch, transformers, pytesseract, pdf2image or the
+        # Ollama clients, so the heavy vision/ML deps stay out of CI.
+        run: |
+          python -m pip install --upgrade pip
+          pip install pydantic pydantic-settings python-dotenv pytest pytest-asyncio
+          pip install Pillow numpy opencv-python-headless
+
+      - name: Run tests
+        run: python -m pytest tests -v
